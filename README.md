@@ -1,5 +1,4 @@
 # Digital-Evidence-Management-System
-# Digital Evidence Management System (C)
 
 A modular, console-based system for managing law-enforcement style
 case files and evidence chain-of-custody records, written in pure C
