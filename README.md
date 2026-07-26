@@ -1,7 +1,13 @@
 # Digital-Evidence-Management-System
-A modular, console-based system for managing law-enforcement style case files and evidence chain-of-custody records, written in pure C (C99, standard library only — no external dependencies).
+# Digital Evidence Management System (C)
 
-Project Structure
+A modular, console-based system for managing law-enforcement style
+case files and evidence chain-of-custody records, written in pure C
+(C99, standard library only — no external dependencies).
+
+## Project Structure
+
+```
 Digital-Evidence-Management-System-C/
 │
 ├── include/
@@ -34,61 +40,75 @@ Digital-Evidence-Management-System-C/
 ├── README.md
 ├── LICENSE
 └── .gitignore
-Features
+```
 
-Authentication
+## Features
 
-First run: no officer accounts exist, so the program walks you through creating the first Admin account.
-All later runs require logging in with a username/password tied to an officer record. Three failed attempts and the program exits.
+**Authentication**
+- First run: no officer accounts exist, so the program walks you
+  through creating the first Admin account.
+- All later runs require logging in with a username/password tied to
+  an officer record. Three failed attempts and the program exits.
 
-Case management
+**Case management**
+- Add / view / update status (Open, Under Investigation, Closed) / delete
+- Cases with linked evidence cannot be deleted until that evidence is
+  removed or reassigned, to avoid orphaned evidence records.
 
-Add / view / update status (Open, Under Investigation, Closed) / delete
-Cases with linked evidence cannot be deleted until that evidence is removed or reassigned, to avoid orphaned evidence records.
+**Evidence management**
+- Add evidence linked to an existing case, with type (Physical, Digital,
+  Document, Biological, Other) and a chain-of-custody status (In Custody,
+  Released, Transferred, Disposed).
+- View all evidence for one case, or across the whole system.
 
-Evidence management
+**Officer management**
+- Add, view, update officer records.
+- Deactivating an officer is a *soft delete* (the `active` flag is
+  cleared) — history involving that officer (cases, evidence) is never
+  orphaned, and deactivated accounts can no longer log in.
+- Adding and deactivating officers is restricted to accounts with the
+  `Admin` rank.
 
-Add evidence linked to an existing case, with type (Physical, Digital, Document, Biological, Other) and a chain-of-custody status (In Custody, Released, Transferred, Disposed).
-View all evidence for one case, or across the whole system.
+**Search**
+- Keyword search across case titles/descriptions
+- Keyword search across evidence descriptions/types
+- Pull everything (cases + evidence) tied to one officer's badge number
 
-Officer management
+**Reports & charts**
+- Case status breakdown (Open/Under Investigation/Closed counts)
+- Officer workload report (cases assigned + evidence collected, per officer)
+- Evidence custody-status and by-type breakdown
+- ASCII bar chart: cases opened per month for a chosen year
+- ASCII bar chart: evidence counts by type
 
-Add, view, update officer records.
-Deactivating an officer is a soft delete (the active flag is cleared) — history involving that officer (cases, evidence) is never orphaned, and deactivated accounts can no longer log in.
-Adding and deactivating officers is restricted to accounts with the Admin rank.
-
-Search
-
-Keyword search across case titles/descriptions
-Keyword search across evidence descriptions/types
-Pull everything (cases + evidence) tied to one officer's badge number
-
-Reports & charts
-
-Case status breakdown (Open/Under Investigation/Closed counts)
-Officer workload report (cases assigned + evidence collected, per officer)
-Evidence custody-status and by-type breakdown
-ASCII bar chart: cases opened per month for a chosen year
-ASCII bar chart: evidence counts by type
-Build
+## Build
 
 From the project root:
 
-bash
+```bash
 gcc -Wall -Wextra -Iinclude src/*.c -o dems
-Run
+```
 
-Run it from the project root (so the relative data/ paths resolve):
+## Run
 
-bash
+Run it **from the project root** (so the relative `data/` paths resolve):
+
+```bash
 ./dems
+```
 
-On the very first run, you'll be asked to create the initial Admin account (badge number, name, contact, username, password). Use those credentials to log in afterward.
+On the very first run, you'll be asked to create the initial Admin
+account (badge number, name, contact, username, password). Use those
+credentials to log in afterward.
 
-Example Usage
+## Example Usage
 
-This is real, unedited output from an actual run of the program — creating the first admin account, logging in, opening a case, logging a piece of evidence against it, viewing the case with its linked evidence, and pulling a status report.
+This is real, unedited output from an actual run of the program —
+creating the first admin account, logging in, opening a case, logging
+a piece of evidence against it, viewing the case with its linked
+evidence, and pulling a status report.
 
+```
 ==============================================
  No officer accounts found.
  Let's create the first Admin account.
@@ -190,13 +210,35 @@ Closed               : 0
 Choose an option (1-24): 24
 
 Goodbye!
+```
 
-Notice how the case automatically shows its linked evidence in option 3 — that's the case/evidence relationship (caseId) in action — and how the status report reflects the one case in the "Open" state without any extra setup.
+Notice how the case automatically shows its linked evidence in option 3
+— that's the case/evidence relationship (`caseId`) in action — and how
+the status report reflects the one case in the "Open" state without
+any extra setup.
 
-Important disclaimer
+## Important disclaimer
 
-This is an educational/demo project, not a production-grade or legally admissible evidence-management system:
+This is an educational/demo project, **not** a production-grade or
+legally admissible evidence-management system:
 
-Passwords are stored and compared as plain text in data/officers.dat, with no hashing or salting. Do not reuse a real password when testing this, and do not deploy this as-is anywhere real credentials or real case data would be at risk.
-There's no encryption at rest, no audit-logging of who changed what and when, and no network security — everything lives in local binary files.
-A genuine chain-of-custody system for real evidence would need cryptographic hashing (e.g., SHA-256) of evidence contents, signed timestamps, tamper-evident audit logs, and role-based access control well beyond what's implemented here.
+- Passwords are stored and compared as **plain text** in
+  `data/officers.dat`, with no hashing or salting. Do not reuse a real
+  password when testing this, and do not deploy this as-is anywhere
+  real credentials or real case data would be at risk.
+- There's no encryption at rest, no audit-logging of who changed what
+  and when, and no network security — everything lives in local
+  binary files.
+- A genuine chain-of-custody system for real evidence would need
+  cryptographic hashing (e.g., SHA-256) of evidence contents, signed
+  timestamps, tamper-evident audit logs, and role-based access control
+  well beyond what's implemented here.
+
+## Notes
+
+- Data files use paths relative to the current working directory
+  (`data/officers.dat`, etc.), so always launch the compiled binary
+  from inside `Digital-Evidence-Management-System-C/`.
+- `MAX_OFFICERS` (100), `MAX_CASES` (300), and `MAX_EVIDENCE` (500) can
+  be changed in `include/common.h` if you need more capacity.
+
